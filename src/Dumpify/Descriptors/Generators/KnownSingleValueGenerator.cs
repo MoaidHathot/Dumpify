@@ -17,6 +17,10 @@ internal class KnownSingleValueGenerator : IDescriptorGenerator
         typeof(uint).TypeHandle,
         typeof(long).TypeHandle,
         typeof(ulong).TypeHandle,
+#if NET7_0_OR_GREATER
+        typeof(Int128).TypeHandle,
+        typeof(UInt128).TypeHandle,
+#endif
         typeof(BigInteger).TypeHandle,
         typeof(float).TypeHandle,
         typeof(double).TypeHandle,
@@ -30,17 +34,22 @@ internal class KnownSingleValueGenerator : IDescriptorGenerator
 #endif
     };
 
+#if !NET7_0_OR_GREATER
     static KnownSingleValueGenerator()
     {
         // .NET 7–9 apps use the net6.0 build, which cannot reference these types at compile time.
-        foreach (var name in new[] { "System.Int128", "System.UInt128" })
+        AddCoreTypeIfAvailable("System.Int128");
+        AddCoreTypeIfAvailable("System.UInt128");
+    }
+
+    private static void AddCoreTypeIfAvailable(string fullName)
+    {
+        if (typeof(object).Assembly.GetType(fullName) is Type type)
         {
-            if (typeof(object).Assembly.GetType(name) is Type type)
-            {
-                _singleValueTypes.Add(type.TypeHandle);
-            }
+            _singleValueTypes.Add(type.TypeHandle);
         }
     }
+#endif
 
     public IDescriptor? Generate(Type type, IValueProvider? valueProvider, IMemberProvider memberProvider)
     {
