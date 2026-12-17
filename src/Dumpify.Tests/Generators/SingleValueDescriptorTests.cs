@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text;
 
 namespace Dumpify.Tests.Generators;
@@ -9,11 +10,15 @@ public class SingleValueDescriptorTests
     [InlineData(typeof(string))]
     [InlineData(typeof(bool))]
     [InlineData(typeof(byte))]
+    [InlineData(typeof(sbyte))]
     [InlineData(typeof(short))]
     [InlineData(typeof(ushort))]
     [InlineData(typeof(uint))]
     [InlineData(typeof(long))]
     [InlineData(typeof(ulong))]
+    [InlineData(typeof(Int128))]
+    [InlineData(typeof(UInt128))]
+    [InlineData(typeof(BigInteger))]
     [InlineData(typeof(float))]
     [InlineData(typeof(double))]
     [InlineData(typeof(decimal))]

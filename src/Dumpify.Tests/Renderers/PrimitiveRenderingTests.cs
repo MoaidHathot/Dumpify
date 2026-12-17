@@ -1,3 +1,4 @@
+using System.Numerics;
 using VerifyXunit;
 using static VerifyXunit.Verifier;
 
@@ -22,6 +23,17 @@ public class PrimitiveRenderingTests
     [Fact]
     public Task Long_Renders()
         => Verify(9223372036854775807L.DumpText());
+
+    [Fact]
+    public void Integers_RenderAsUnquotedNumbersAtFullPrecision()
+    {
+        var largeNumber = BigInteger.One << 200;
+
+        Assert.Equal("-128", sbyte.MinValue.DumpText());
+        Assert.Equal(Int128.MinValue.ToString(), Int128.MinValue.DumpText());
+        Assert.Equal(UInt128.MaxValue.ToString(), UInt128.MaxValue.DumpText());
+        Assert.Equal(largeNumber.ToString(), largeNumber.DumpText());
+    }
 
     [Fact]
     public Task Double_Renders()

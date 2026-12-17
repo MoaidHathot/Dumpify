@@ -4,23 +4,19 @@ using System.Text;
 
 namespace Dumpify;
 
-internal class SpectreConsoleRenderedObject : IRenderedObject
+internal class SpectreConsoleRenderedObject(IRenderable renderable, bool useColors) : IRenderedObject
 {
-    private readonly IRenderable _renderable;
-
-    public SpectreConsoleRenderedObject(IRenderable renderable)
-        => _renderable = renderable;
-
     public void Output(IDumpOutput output, OutputConfig outputConfig)
     {
         var console = AnsiConsole.Create(new AnsiConsoleSettings
         {
-            Ansi = AnsiSupport.Detect,
-            ColorSystem = ColorSystemSupport.Detect,
+            // User-supplied renderables can carry their own styles even when Dumpify's colors are off.
+            Ansi = useColors ? AnsiSupport.Detect : AnsiSupport.No,
+            ColorSystem = useColors ? ColorSystemSupport.Detect : ColorSystemSupport.NoColors,
             Out = CreateOutput(output, outputConfig),
         });
 
-        console.Write(_renderable);
+        console.Write(renderable);
         console.WriteLine();
     }
 

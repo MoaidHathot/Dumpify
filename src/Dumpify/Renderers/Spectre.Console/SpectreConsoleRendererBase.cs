@@ -16,8 +16,8 @@ internal abstract class SpectreConsoleRendererBase : RendererBase<IRenderable, S
     protected override IRenderable RenderFailedValueReading(Exception ex, IValueProvider valueProvider, IDescriptor? descriptor, RenderContext<SpectreRendererState> context)
         => RenderSingleValue("[Failed to read value]", context, context.State.Colors.MetadataErrorColor);
 
-    protected override IRenderedObject CreateRenderedObject(IRenderable rendered)
-        => new SpectreConsoleRenderedObject(rendered);
+    protected override IRenderedObject CreateRenderedObject(IRenderable rendered, RendererConfig config)
+        => new SpectreConsoleRenderedObject(rendered, config.ColorConfig.HasColors);
 
     protected virtual IRenderable RenderSingleValue(object value, RenderContext<SpectreRendererState> context, Color? color)
         => new Markup(Markup.Escape(value.ToString() ?? ""), new Style(foreground: color));

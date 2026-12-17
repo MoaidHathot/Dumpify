@@ -24,6 +24,9 @@ internal class SpectreConsoleTableRenderer : SpectreConsoleRendererBase
         AddCustomTypeDescriptor(new TaskTypeRenderer(this));
     }
 
+    protected override IRenderable RenderSingleValue(object value, RenderContext<SpectreRendererState> context, Color? color)
+        => value as IRenderable ?? base.RenderSingleValue(value, context, color);
+
     protected override IRenderable RenderMultiValueDescriptor(object obj, MultiValueDescriptor descriptor, RenderContext<SpectreRendererState> context)
         => RenderIEnumerable((IEnumerable)obj, descriptor, context);
 

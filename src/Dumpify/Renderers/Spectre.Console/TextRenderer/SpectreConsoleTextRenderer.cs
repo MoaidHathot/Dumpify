@@ -83,9 +83,9 @@ internal class SpectreConsoleTextRenderer : SpectreConsoleRendererBase
         }
     }
 
-    protected override IRenderedObject CreateRenderedObject(IRenderable rendered)
+    protected override IRenderedObject CreateRenderedObject(IRenderable rendered, RendererConfig config)
     {
         var markup = ((TextRenderableAdapter)rendered).ToMarkup();
-        return base.CreateRenderedObject(markup);
+        return base.CreateRenderedObject(markup, config);
     }
 }

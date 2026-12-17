@@ -12,6 +12,7 @@ This guide covers fundamental Dumpify usage patterns to get you productive quick
 ## Table of Contents
 
 - [Dumping Primitive Types](#dumping-primitive-types)
+- [Spectre.Console Values](#spectreconsole-values)
 - [Dumping Objects](#dumping-objects)
 - [Dumping Collections](#dumping-collections)
 - [Using Labels](#using-labels)
@@ -21,10 +22,11 @@ This guide covers fundamental Dumpify usage patterns to get you productive quick
 
 ## Dumping Primitive Types
 
-Dumpify handles all primitive types seamlessly:
+Dumpify prints integers such as `sbyte` and `BigInteger` as single, unquoted numbers. On .NET 7 or later, this also applies to `Int128` and `UInt128`.
 
 ```csharp
 using Dumpify;
+using System.Numerics;
 
 // Strings
 "Hello, World!".Dump();
@@ -33,6 +35,12 @@ using Dumpify;
 42.Dump();
 3.14159.Dump();
 decimal.MaxValue.Dump();
+sbyte.MinValue.Dump();
+(BigInteger.One << 200).Dump();
+
+// .NET 7 or later
+Int128.MinValue.Dump();
+UInt128.MaxValue.Dump();
 
 // Booleans
 true.Dump();
@@ -56,6 +64,21 @@ Guid.NewGuid().Dump();
 42.Dump("The Answer");
 DateTime.Now.Dump("Current Time");
 ```
+
+## Spectre.Console Values
+
+The default table renderer displays `Spectre.Console.Rendering.IRenderable` values directly, including inside objects and collections. Use `Text` for literal, unquoted content and `Markup` for styled content.
+
+```csharp
+using Dumpify;
+using Spectre.Console;
+
+new Text("[ready]").Dump();                // [ready]
+new Markup("[green]ready[/]").Dump();      // ready in green
+new Markup("[green]ready[/]").DumpText();  // returns "ready" without ANSI codes
+```
+
+[Custom type handlers](../features/custom-type-handlers.md#returning-spectre-content) can also return renderables.
 
 ## Dumping Objects
 

@@ -1,18 +1,23 @@
 using Dumpify.Descriptors.ValueProviders;
+using Spectre.Console.Rendering;
+using System.Numerics;
 
 namespace Dumpify.Descriptors.Generators;
+
 internal class KnownSingleValueGenerator : IDescriptorGenerator
 {
-    private static readonly HashSet<RuntimeTypeHandle> _singleValueTypes = new ()
+    private static readonly HashSet<RuntimeTypeHandle> _singleValueTypes = new()
     {
         typeof(bool).TypeHandle,
         typeof(byte).TypeHandle,
+        typeof(sbyte).TypeHandle,
         typeof(short).TypeHandle,
         typeof(ushort).TypeHandle,
         typeof(int).TypeHandle,
         typeof(uint).TypeHandle,
         typeof(long).TypeHandle,
         typeof(ulong).TypeHandle,
+        typeof(BigInteger).TypeHandle,
         typeof(float).TypeHandle,
         typeof(double).TypeHandle,
         typeof(decimal).TypeHandle,
@@ -25,18 +30,25 @@ internal class KnownSingleValueGenerator : IDescriptorGenerator
 #endif
     };
 
+    static KnownSingleValueGenerator()
+    {
+        // .NET 7–9 apps use the net6.0 build, which cannot reference these types at compile time.
+        foreach (var name in new[] { "System.Int128", "System.UInt128" })
+        {
+            if (typeof(object).Assembly.GetType(name) is Type type)
+            {
+                _singleValueTypes.Add(type.TypeHandle);
+            }
+        }
+    }
+
     public IDescriptor? Generate(Type type, IValueProvider? valueProvider, IMemberProvider memberProvider)
     {
-        if (type.IsEnum)
+        if (type.IsEnum || _singleValueTypes.Contains(type.TypeHandle) || typeof(IRenderable).IsAssignableFrom(type))
         {
             return new SingleValueDescriptor(type, valueProvider);
         }
 
-        if(!_singleValueTypes.Contains(type.TypeHandle))
-        {
-            return null;
-        }
-
-        return new SingleValueDescriptor(type, valueProvider);
+        return null;
     }
 }

@@ -36,7 +36,7 @@ internal abstract class RendererBase<TRenderable, TState> : IRenderer, IRenderer
             _ => RenderDescriptor(obj, descriptor, context),
         };
 
-        return CreateRenderedObject(renderable);
+        return CreateRenderedObject(renderable, config);
     }
 
     public TRenderable RenderDescriptor(object? @object, IDescriptor? descriptor, RenderContext<TState> context)
@@ -194,7 +194,7 @@ internal abstract class RendererBase<TRenderable, TState> : IRenderer, IRenderer
     }
 
     protected abstract TRenderable RenderFailedValueReading(Exception ex, IValueProvider valueProvider, IDescriptor? descriptor, RenderContext<TState> context);
-    protected abstract IRenderedObject CreateRenderedObject(TRenderable rendered);
+    protected abstract IRenderedObject CreateRenderedObject(TRenderable rendered, RendererConfig config);
 
     public abstract TRenderable RenderNullValue(IDescriptor? descriptor, RenderContext<TState> context);
 

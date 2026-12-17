@@ -14,6 +14,7 @@ Dumpify allows you to register custom handlers that control how specific types a
 - [Overview](#overview)
 - [Adding Custom Handlers](#adding-custom-handlers)
 - [Handler Signature](#handler-signature)
+- [Returning Spectre Content](#returning-spectre-content)
 - [Removing Handlers](#removing-handlers)
 - [Common Use Cases](#common-use-cases)
 - [Examples](#examples)
@@ -65,6 +66,29 @@ Func<object, Type, IValueProvider?, IMemberProvider, object?>
 | `memberProvider` | `IMemberProvider` | Member discovery service |
 
 **Returns:** The value to display (typically a string, but can be any object)
+
+---
+
+## Returning Spectre Content
+
+Strings returned by a handler follow `QuoteStringValues`. To omit quotes for just one type, return a `Spectre.Console.Text`. The default table renderer displays any `Spectre.Console.Rendering.IRenderable` directly.
+
+```csharp
+using Dumpify;
+using Spectre.Console;
+
+DumpConfig.Default.AddCustomTypeHandler(
+    typeof(Price),
+    (value, _, _, _) => new Text($"${((Price)value).Amount:F2}")
+);
+
+new { Product = "Book", Cost = new Price(12.50m) }.Dump();
+// Product: "Book"    Cost: $12.50
+
+public record Price(decimal Amount);
+```
+
+Use `Text` for literal content, including square brackets. For styling, return `Markup` and escape any interpolated text with `Markup.Escape`.
 
 ---
 

@@ -27,6 +27,13 @@ public class ColorConfig : ConfigBase<ColorConfig>, IColorConfig<DumpColor>
     public static ColorConfig DefaultColors => new();
     public static ColorConfig NoColors => new(null);
 
+    internal bool HasColors =>
+        TypeNameColor is not null || ColumnNameColor is not null ||
+        PropertyNameColor is not null || PropertyValueColor is not null ||
+        NullValueColor is not null || IgnoredValueColor is not null ||
+        MetadataInfoColor is not null || MetadataErrorColor is not null ||
+        LabelValueColor is not null;
+
     public ColorConfig(DumpColor? value)
     {
         TypeNameColor = value;
