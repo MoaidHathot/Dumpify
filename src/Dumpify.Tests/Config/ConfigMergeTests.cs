@@ -102,6 +102,24 @@ public class ConfigMergeTests
     }
 
     [Fact]
+    public void TableConfig_MergeWith_UnsetOptionsStayUnsetWhenReused()
+    {
+        var borders = new TableConfig().MergeWith(new TableConfig { BorderStyle = TableBorderStyle.Square });
+
+        Assert.True(borders.BorderStyle.IsSet);
+        Assert.False(borders.ShowRowIndices.IsSet);
+        Assert.False(borders.TableLayout.IsSet);
+
+        var defaults = new TableConfig { ShowRowIndices = false, TableLayout = TableLayout.Horizontal };
+        var result = defaults.MergeWith(borders);
+
+        Assert.True(result.ShowRowIndices.IsSet);
+        Assert.False(result.ShowRowIndices);
+        Assert.Equal(TableLayout.Horizontal, result.TableLayout.Value);
+        Assert.Equal(TableBorderStyle.Square, result.BorderStyle.Value);
+    }
+
+    [Fact]
     public void TrackableProperty_IsSet_FalseForConstructorDefault()
     {
         var config = new TableConfig();

@@ -31,22 +31,8 @@ internal class ArrayTypeRenderer(IRendererHandler<IRenderable, SpectreRendererSt
 
     private IRenderable RenderSingleDimensionArray(Array obj, MultiValueDescriptor mvd, RenderContext<SpectreRendererState> context)
     {
-        // Resolve the layout strategy for the element type
-        // Pass isCollectionElement=true and the container type so rules can check if rendering inside a collection
-        var (strategy, layoutResult) = TableLayoutResolver.Resolve(
-            mvd.ElementsType,
-            context,
-            isCollectionElement: true,
-            containerType: mvd.Type);
-
-        var builder = new ObjectTableBuilder(context, mvd, obj);
-
-        // Add row indices behavior if needed
-        // Arrays default to showing indices (backward compatibility), unless explicitly disabled
-        if (ShouldShowRowIndicesForArray(context, layoutResult))
-        {
-            builder.AddBehavior(new RowIndicesTableBuilderBehavior());
-        }
+        var layout = TableLayoutResolver.Resolve(obj, mvd, context);
+        var builder = new ObjectTableBuilder(context, mvd, obj, layout);
 
         // Use centralized truncation
         var truncated = CollectionTruncator.TruncateArray(
@@ -55,37 +41,15 @@ internal class ArrayTypeRenderer(IRendererHandler<IRenderable, SpectreRendererSt
             context.Config.TruncationConfig.Mode);
 
         // Delegate to the strategy
-        strategy.ConfigureCollectionTable(
+        layout.Strategy.ConfigureCollectionTable(
             builder,
             truncated,
             mvd,
             context,
-            (item, itemDescriptor, ctx) => _handler.RenderDescriptor(item, itemDescriptor, ctx),
+            (item, itemDescriptor, ctx) => _handler.RenderDescriptor(item, itemDescriptor, ctx.ForCollectionItem(obj, item)),
             marker => RenderTruncationMarker(marker, context));
 
         return builder.Build();
-    }
-
-    /// <summary>
-    /// Determines if row indices should be shown for arrays.
-    /// Arrays default to showing indices (backward compatibility).
-    /// </summary>
-    private static bool ShouldShowRowIndicesForArray(RenderContext<SpectreRendererState> context, TableLayoutResult? layoutResult)
-    {
-        // 1. Check layout result override
-        if (layoutResult?.ShowRowIndices is bool ruleOverride)
-        {
-            return ruleOverride;
-        }
-
-        // 2. Check if config value was explicitly set
-        if (context.Config.TableConfig.ShowRowIndices.IsSet)
-        {
-            return context.Config.TableConfig.ShowRowIndices.Value;
-        }
-
-        // 3. Arrays default to true (backward compatibility)
-        return true;
     }
 
     private static IRenderable RenderTruncationMarker(TruncationMarker marker, RenderContext<SpectreRendererState> context)
@@ -209,7 +173,7 @@ internal class ArrayTypeRenderer(IRendererHandler<IRenderable, SpectreRendererSt
                     ? DumpConfig.Default.Generator.Generate(type, null, context.Config.MemberProvider)
                     : null;
 
-                var renderedItem = _handler.RenderDescriptor(item, itemsDescriptor, context);
+                var renderedItem = _handler.RenderDescriptor(item, itemsDescriptor, context.ForCollectionItem(obj, item));
                 rowCells.Add(renderedItem);
             }
 

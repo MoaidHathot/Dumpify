@@ -40,7 +40,15 @@ public abstract class ConfigBase<T> : IConfigMergeable<T> where T : ConfigBase<T
     /// <returns>The merged value.</returns>
     protected static TValue Merge<TValue>(TrackableProperty<TValue> baseValue, TrackableProperty<TValue> overrideValue)
     {
-        return overrideValue.IsSet ? overrideValue.Value : baseValue.Value;
+        return MergeTracked(baseValue, overrideValue).Value;
+    }
+
+    // Keep the protected Merge signature for existing subclasses. Assigning its raw value
+    // back to a TrackableProperty would mark even an untouched default as explicitly set.
+    private protected static TrackableProperty<TValue> MergeTracked<TValue>(
+        TrackableProperty<TValue> baseValue, TrackableProperty<TValue> overrideValue)
+    {
+        return overrideValue.IsSet ? overrideValue : baseValue;
     }
 
     /// <summary>

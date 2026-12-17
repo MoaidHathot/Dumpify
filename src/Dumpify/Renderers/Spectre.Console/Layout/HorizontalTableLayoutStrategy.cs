@@ -77,12 +77,6 @@ internal class HorizontalTableLayoutStrategy : ITableLayoutStrategy
         var typeName = GetCollectionTypeName(descriptor.Type, items.TotalCount, context);
         builder.SetTitle(typeName);
 
-        // Hide headers if configured
-        if (!context.Config.TableConfig.ShowTableHeaders)
-        {
-            builder.HideHeaders();
-        }
-
         // Apply MemberFilter to determine which properties to show as columns
         var properties = ApplyMemberFilter(elementDescriptor.Properties, items, context).ToList();
 

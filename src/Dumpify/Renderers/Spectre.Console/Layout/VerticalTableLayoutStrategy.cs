@@ -46,8 +46,8 @@ internal class VerticalTableLayoutStrategy : ITableLayoutStrategy
         var typeName = GetTypeName(descriptor.Type, items.TotalCount, context);
         builder.AddColumnName(typeName, new Style(foreground: context.State.Colors.TypeNameColor));
 
-        // Hide headers if configured
-        if (!context.Config.TableConfig.ShowTableHeaders || !context.Config.TypeNamingConfig.ShowTypeNames)
+        // The only header in a vertical collection is its type name.
+        if (!context.Config.TypeNamingConfig.ShowTypeNames)
         {
             builder.HideHeaders();
         }

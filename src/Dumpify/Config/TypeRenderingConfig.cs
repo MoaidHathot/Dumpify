@@ -12,10 +12,10 @@ public class TypeRenderingConfig : ConfigBase<TypeRenderingConfig>
     {
         return new TypeRenderingConfig
         {
-            QuoteStringValues = Merge(QuoteStringValues, overrideConfig.QuoteStringValues),
-            StringQuotationChar = Merge(StringQuotationChar, overrideConfig.StringQuotationChar),
-            QuoteCharValues = Merge(QuoteCharValues, overrideConfig.QuoteCharValues),
-            CharQuotationChar = Merge(CharQuotationChar, overrideConfig.CharQuotationChar),
+            QuoteStringValues = MergeTracked(QuoteStringValues, overrideConfig.QuoteStringValues),
+            StringQuotationChar = MergeTracked(StringQuotationChar, overrideConfig.StringQuotationChar),
+            QuoteCharValues = MergeTracked(QuoteCharValues, overrideConfig.QuoteCharValues),
+            CharQuotationChar = MergeTracked(CharQuotationChar, overrideConfig.CharQuotationChar),
         };
     }
 }

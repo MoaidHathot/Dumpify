@@ -20,12 +20,26 @@ internal class ObjectTableBuilder
     private (string? title, Style? style)? _title = default;
 
     private bool? _showHeaders = null;
+    private readonly bool _showRowSeparators;
 
-    public ObjectTableBuilder(RenderContext<SpectreRendererState> context, IDescriptor descriptor, object sourceObject)
+    public ObjectTableBuilder(RenderContext<SpectreRendererState> context, IDescriptor descriptor, object sourceObject,
+        ResolvedTableLayout? layout = null)
     {
         _context = context;
         _descriptor = descriptor;
         _sourceObject = sourceObject;
+        _showHeaders = layout?.ShowTableHeaders;
+        _showRowSeparators = layout?.ShowRowSeparators ?? context.Config.TableConfig.ShowRowSeparators.Value;
+
+        if (layout?.ShowRowIndices == true)
+        {
+            AddBehavior(new RowIndicesTableBuilderBehavior());
+        }
+
+        if (layout?.ShowMemberTypes == true)
+        {
+            AddBehavior(new RowTypeTableBuilderBehavior());
+        }
     }
 
     public ObjectTableBuilder AddBehavior(ITableBuilderBehavior behavior)
@@ -193,7 +207,7 @@ internal class ObjectTableBuilder
             table.HideHeaders();
         }
 
-        if (_context.Config.Label is { } label && _context.CurrentDepth == 0 && (object.ReferenceEquals(_context.RootObject, _sourceObject) || _context.RootObjectTransform is not null && object.ReferenceEquals(_context.RootObjectTransform, _sourceObject)))
+        if (_context.Config.Label is { } label && _context.IsRoot(_sourceObject))
         {
             table.Caption = new TableTitle(Markup.Escape(label), new Style(foreground: _context.State.Colors.LabelValueColor));
         }
@@ -205,7 +219,9 @@ internal class ObjectTableBuilder
             var tableColumn = new TableColumn(column);
 
             if (_context.Config.TableConfig.NoColumnWrapping)
+            {
                 tableColumn.NoWrap();
+            }
 
             table.AddColumn(tableColumn);
         }
@@ -221,7 +237,7 @@ internal class ObjectTableBuilder
 
         table.Border(_context.Config.TableConfig.BorderStyle.Value.ToSpectreBorder());
 
-        if (_context.Config.TableConfig.ShowRowSeparators)
+        if (_showRowSeparators)
         {
             table.ShowRowSeparators();
         }

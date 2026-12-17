@@ -165,7 +165,14 @@ internal abstract class RendererBase<TRenderable, TState> : IRenderer, IRenderer
             return RenderNullValue(customDescriptor, context);
         }
 
-        context = context with { RootObjectTransform = customValue };
+        if (context.IsRoot(obj))
+        {
+            context = context with { RootObjectTransform = customValue };
+        }
+        else if (ReferenceEquals(context.RootCollectionItem, obj))
+        {
+            context = context with { RootCollectionItem = customValue };
+        }
 
         var customValueDescriptor = DumpConfig.Default.Generator.Generate(customValue.GetType(), null, memberProvider);
 
