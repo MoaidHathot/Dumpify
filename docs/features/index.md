@@ -129,7 +129,7 @@ DumpConfig.Default.MembersConfig.IncludeFields = true;
 
 ### Display Features
 
-- **[Labels](./labels.md)** - Add context with descriptive headers
+- **[Labels](./labels.md)** - Place explicit or automatic labels above or below a dump
 - **Table Formatting** - Configure borders, headers, alignment
 - **Color Themes** - Customize colors for all value types
 - **Type Names** - Control how type names are displayed

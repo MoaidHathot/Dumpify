@@ -7,25 +7,74 @@ nav_order: 4
 
 # Labels
 
-Labels add descriptive headers to your dump output, making it easier to identify what data you're viewing, especially when debugging multiple values.
+Labels identify individual dumps. By default, the label appears once, centered below the output.
 
 ## Basic Usage
 
 Add a label by passing a string as the first parameter:
 
 ```csharp
-myObject.Dump("Customer Data");
+42.Dump("Tag");
 ```
 
-Output:
+```text
+╭───────╮
+│ 42    │
+╰───────╯
+   Tag
 ```
-┌───────────────┐
-│ Customer Data │
-├───────┬───────┤
-│ Name  │ John  │
-│ Age   │ 30    │
-└───────┴───────┘
+
+---
+
+## Position and alignment
+
+Use `LabelConfig` to position explicit and automatic labels. The same options work on all five dump methods.
+
+| Property | Values | Default |
+|---|---|---|
+| `Position` | `LabelPosition.Bottom`, `LabelPosition.Top` | `Bottom` |
+| `Alignment` | `LabelAlignment.Left`, `LabelAlignment.Center`, `LabelAlignment.Right` | `Center` |
+
+`Top` places the label above the entire dump, including the type name. Changing the position alone keeps the label centered:
+
+```csharp
+var frodo = new Person("Frodo", 50);
+frodo.Dump("Hobbit", labelConfig: new LabelConfig { Position = LabelPosition.Top });
+
+public record Person(string Name, int Age);
 ```
+
+```text
+      Hobbit
+      Person
+╭──────┬─────────╮
+│ Name │ Value   │
+├──────┼─────────┤
+│ Name │ "Frodo" │
+│ Age  │ 50      │
+╰──────┴─────────╯
+```
+
+Set defaults at startup and override either property for a single dump:
+
+```csharp
+DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
+DumpConfig.Default.LabelConfig.Alignment = LabelAlignment.Left;
+
+42.Dump("Tag"); // Top left
+42.Dump("Tag", labelConfig: new LabelConfig { Alignment = LabelAlignment.Right }); // Top right
+```
+
+Alignment is relative to the rendered table. A label wider than the table starts at the left edge and can use the full output width. It wraps at the output width without widening the table or adding an ellipsis. For example, `42.Dump("The Answer")` with the default settings prints:
+
+```text
+╭───────╮
+│ 42    │
+╰───────╯
+The Answer
+```
+
+Label text is literal, so square brackets in expressions are safe. Use [`ColorConfig.LabelValueColor`](../configuration/color-config.md) to change its color. `LabelConfig` only controls placement; it does not enable automatic labels.
 
 ---
 
@@ -83,8 +132,8 @@ complexExpression.Dump();
 // Explicit label overrides
 complexExpression.Dump("My Custom Label");
 
-// Use null to suppress any label
-complexExpression.Dump(label: null);
+// Suppress the captured expression for this call
+complexExpression.Dump(autoLabel: null);
 ```
 
 ---
@@ -173,11 +222,11 @@ customer.Dump($"Customer #{customerId}");
 To dump without any label:
 
 ```csharp
-// No label parameter
+// With automatic labels disabled (the default)
 myObject.Dump();
 
-// Explicit null (useful when auto labels are enabled)
-myObject.Dump(label: null);
+// Even when automatic labels are enabled
+myObject.Dump(autoLabel: null);
 ```
 
 ---

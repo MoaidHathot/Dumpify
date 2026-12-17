@@ -42,6 +42,7 @@ public class DumpConfig
     
     // Configuration objects
     public ColorConfig ColorConfig { get; }
+    public LabelConfig LabelConfig { get; }
     public TableConfig TableConfig { get; }
     public MembersConfig MembersConfig { get; }
     public TypeNamingConfig TypeNamingConfig { get; }
@@ -259,6 +260,19 @@ Controls colors for different value types. See [Color Configuration](../configur
 
 ```csharp
 DumpConfig.Default.ColorConfig.NullValueColor = "#FF0000";
+```
+
+### LabelConfig
+
+```csharp
+public LabelConfig LabelConfig { get; }
+```
+
+Controls the position and alignment of [labels](../features/labels.md). Both explicit and automatic labels default to bottom center.
+
+```csharp
+DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
+DumpConfig.Default.LabelConfig.Alignment = LabelAlignment.Right;
 ```
 
 ### TableConfig

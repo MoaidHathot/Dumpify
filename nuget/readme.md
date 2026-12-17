@@ -127,11 +127,18 @@ new { Name = "Dumpify", Description = "Dump any object to Console" }.Dump(tableC
 ```csharp
 new { Description = "You can manually specify labels to objects" }.Dump("Manual label");
 
-//Set auto-label globally for all dumps if a custom label wasn't provider
+// Use the calling expression when no explicit label is provided.
 DumpConfig.Default.UseAutoLabels = true;
 new { Description = "Or set labels automatically with auto-labels" }.Dump();
 ```
 ![image](https://raw.githubusercontent.com/MoaidHathot/Dumpify/main/assets/screenshots/custom-label-and-auto-labels.png)
+
+Labels default to bottom center. Set the position globally or override either option for one dump:
+
+```csharp
+DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
+42.Dump("The Answer", labelConfig: new LabelConfig { Alignment = LabelAlignment.Left });
+```
 
 ### You can customize colors
 ```csharp

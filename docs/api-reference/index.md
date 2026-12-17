@@ -67,6 +67,7 @@ Configuration is handled through several specialized classes:
 |-------|---------|---------------|
 | `DumpConfig` | Global singleton configuration | [DumpConfig Reference](./dump-config.md) |
 | `ColorConfig` | Color scheme settings | [Color Configuration](../configuration/color-config.md) |
+| `LabelConfig` | Label position and alignment | [Labels](../features/labels.md#position-and-alignment) |
 | `TableConfig` | Table rendering options | [Table Configuration](../configuration/table-config.md) |
 | `MembersConfig` | Member filtering rules | [Members Configuration](../configuration/members-config.md) |
 | `TypeNamingConfig` | Type name display options | [Type Naming Configuration](../configuration/type-naming-config.md) |

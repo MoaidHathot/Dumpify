@@ -17,7 +17,15 @@ internal abstract class SpectreConsoleRendererBase : RendererBase<IRenderable, S
         => RenderSingleValue("[Failed to read value]", context, context.State.Colors.MetadataErrorColor);
 
     protected override IRenderedObject CreateRenderedObject(IRenderable rendered, RendererConfig config)
-        => new SpectreConsoleRenderedObject(rendered, config.ColorConfig.HasColors);
+    {
+        if (config.Label is { } label)
+        {
+            var table = rendered as Table ?? ObjectTableBuilder.BuildValueTable(rendered, config.TableConfig);
+            rendered = new LabeledTable(table, label, config);
+        }
+
+        return new SpectreConsoleRenderedObject(rendered, config.ColorConfig.HasColors);
+    }
 
     protected virtual IRenderable RenderSingleValue(object value, RenderContext<SpectreRendererState> context, Color? color)
         => new Markup(Markup.Escape(value.ToString() ?? ""), new Style(foreground: color));
@@ -33,20 +41,7 @@ internal abstract class SpectreConsoleRendererBase : RendererBase<IRenderable, S
             _ => obj,
         };
 
-        var singleValue = RenderSingleValue(renderValue, context, context.State.Colors.PropertyValueColor);
-
-        if (context.Config.Label is { } label && context.CurrentDepth == 0 && (object.ReferenceEquals(context.RootObject, obj) || (context.RootObjectTransform is not null && object.ReferenceEquals(context.RootObjectTransform, obj))))
-        {
-            var builder = new ObjectTableBuilder(context, descriptor, obj);
-            return builder
-                .AddColumnName("Value")
-                .AddRow(descriptor, obj, singleValue)
-                .HideTitle()
-                .HideHeaders()
-                .Build();
-        }
-
-        return singleValue;
+        return RenderSingleValue(renderValue, context, context.State.Colors.PropertyValueColor);
     }
 
     public override IRenderable RenderNullValue(IDescriptor? descriptor, RenderContext<SpectreRendererState> context)

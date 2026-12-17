@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Dumpify;
 
-//Todo: RootObjectTransform is a temp workaround and should be removed once we merge the ObjectTableBuilder logic
+// RootObjectTransform preserves root layout precedence when a custom handler replaces the value.
 public record class RenderContext(
     in RendererConfig Config,
     IObjectIdTracker ObjectTracker,
