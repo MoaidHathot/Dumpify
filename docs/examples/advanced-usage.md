@@ -172,12 +172,11 @@ var tableConfig = new TableConfig
     ShowTableHeaders = true,
     ShowRowSeparators = true,
     ShowMemberTypes = true,
-    ShowArrayIndices = true,
-    ExpandTables = false,
-    MaxCollectionCount = 100
+    ShowRowIndices = true,
+    ExpandTables = false
 };
 
-data.Dump(tableConfig: tableConfig);
+data.Dump(tableConfig: tableConfig, truncationConfig: new TruncationConfig { MaxCollectionCount = 100 });
 ```
 
 ## Member Filtering

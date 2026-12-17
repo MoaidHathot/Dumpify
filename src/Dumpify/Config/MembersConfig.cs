@@ -14,11 +14,11 @@ public class MembersConfig : ConfigBase<MembersConfig>
     {
         return new MembersConfig
         {
-            IncludePublicMembers = Merge(IncludePublicMembers, overrideConfig.IncludePublicMembers),
-            IncludeNonPublicMembers = Merge(IncludeNonPublicMembers, overrideConfig.IncludeNonPublicMembers),
-            IncludeVirtualMembers = Merge(IncludeVirtualMembers, overrideConfig.IncludeVirtualMembers),
-            IncludeProperties = Merge(IncludeProperties, overrideConfig.IncludeProperties),
-            IncludeFields = Merge(IncludeFields, overrideConfig.IncludeFields),
+            IncludePublicMembers = MergeTracked(IncludePublicMembers, overrideConfig.IncludePublicMembers),
+            IncludeNonPublicMembers = MergeTracked(IncludeNonPublicMembers, overrideConfig.IncludeNonPublicMembers),
+            IncludeVirtualMembers = MergeTracked(IncludeVirtualMembers, overrideConfig.IncludeVirtualMembers),
+            IncludeProperties = MergeTracked(IncludeProperties, overrideConfig.IncludeProperties),
+            IncludeFields = MergeTracked(IncludeFields, overrideConfig.IncludeFields),
             // MemberFilter is a delegate - if override provides one, always use it; otherwise use base
             MemberFilter = overrideConfig.MemberFilter ?? MemberFilter,
         };

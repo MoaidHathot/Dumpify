@@ -4,12 +4,18 @@ namespace Dumpify;
 
 public class TableConfig : ConfigBase<TableConfig>
 {
-    private readonly ConcurrentQueue<TableLayoutRule> _layoutRules = new();
+    private readonly ConcurrentQueue<TableLayoutRule> _localRules = new();
+    private TableLayoutRule[] _inheritedRules = Array.Empty<TableLayoutRule>();
+
+    internal IEnumerable<TableLayoutRule> LocalLayoutRules => _localRules;
+    internal IEnumerable<TableLayoutRule> InheritedLayoutRules => _inheritedRules;
+    internal TableLayoutOverrides RootOverrides { get; private init; }
+    internal bool HasRootOverrides => _inheritedRules.Length != 0 && RootOverrides != default;
 
     /// <summary>
     /// Whether to show row indices for arrays and collections.
-    /// When not explicitly set, the layout strategy determines the default
-    /// (Horizontal defaults to true, Vertical defaults to false for collections).
+    /// By default, one-dimensional arrays and horizontal collections show indices.
+    /// Vertical lists do not.
     /// </summary>
     public TrackableProperty<bool> ShowRowIndices { get; set; } = new(true);
 
@@ -36,29 +42,42 @@ public class TableConfig : ConfigBase<TableConfig>
     public TrackableProperty<TableBorderStyle> BorderStyle { get; set; } = new(TableBorderStyle.Rounded);
 
     /// <summary>
-    /// The table layout style. When set, applies to all tables unless a layout rule matches.
-    /// Default is Vertical. Use Horizontal for LinqPad-style layout.
+    /// Defaults to Vertical. An explicit per-dump layout overrides inherited rules for
+    /// the root object or the direct items of a root collection. It is the fallback
+    /// for nested objects. Rules on the same configuration take precedence.
     /// </summary>
     public TrackableProperty<TableLayout> TableLayout { get; set; } = new(Dumpify.TableLayout.Vertical);
 
     /// <summary>
-    /// Rules for determining table layout based on type.
-    /// Rules are evaluated in order; the first matching rule wins.
+    /// Skip inherited layout rules and their options throughout this dump. Rules on this
+    /// configuration and inherited defaults still apply. Defaults to false.
+    /// </summary>
+    public TrackableProperty<bool> IgnoreInheritedLayoutRules { get; set; } = new(false);
+
+    /// <summary>
+    /// Layout rules in registration order, local rules before inherited rules.
+    /// The first matching rule in each group supplies that group's overrides.
     /// Use the extension methods (SetLayoutForType, SetLayoutWhen, etc.) to add rules.
     /// </summary>
-    public IEnumerable<TableLayoutRule> LayoutRules => _layoutRules;
+    public IEnumerable<TableLayoutRule> LayoutRules => _inheritedRules.Length == 0
+        ? _localRules
+        : _localRules.Concat(_inheritedRules);
 
     /// <summary>
     /// Adds a layout rule. Internal use only - use extension methods.
     /// </summary>
-    internal void AddLayoutRule(TableLayoutRule rule) => _layoutRules.Enqueue(rule);
+    internal void AddLayoutRule(TableLayoutRule rule) => _localRules.Enqueue(rule);
 
     /// <summary>
     /// Clears all layout rules. Internal use only - use extension methods.
     /// </summary>
     internal void ClearLayoutRules()
     {
-        while (_layoutRules.TryDequeue(out _)) { }
+        while (_localRules.TryDequeue(out _))
+        {
+        }
+
+        _inheritedRules = Array.Empty<TableLayoutRule>();
     }
 
     /// <inheritdoc />
@@ -66,26 +85,45 @@ public class TableConfig : ConfigBase<TableConfig>
     {
         var merged = new TableConfig
         {
-            ShowRowIndices = Merge(ShowRowIndices, overrideConfig.ShowRowIndices),
-            ShowTableHeaders = Merge(ShowTableHeaders, overrideConfig.ShowTableHeaders),
-            NoColumnWrapping = Merge(NoColumnWrapping, overrideConfig.NoColumnWrapping),
-            ExpandTables = Merge(ExpandTables, overrideConfig.ExpandTables),
-            ShowMemberTypes = Merge(ShowMemberTypes, overrideConfig.ShowMemberTypes),
-            ShowRowSeparators = Merge(ShowRowSeparators, overrideConfig.ShowRowSeparators),
-            BorderStyle = Merge(BorderStyle, overrideConfig.BorderStyle),
-            TableLayout = Merge(TableLayout, overrideConfig.TableLayout),
+            ShowRowIndices = MergeTracked(ShowRowIndices, overrideConfig.ShowRowIndices),
+            ShowTableHeaders = MergeTracked(ShowTableHeaders, overrideConfig.ShowTableHeaders),
+            NoColumnWrapping = MergeTracked(NoColumnWrapping, overrideConfig.NoColumnWrapping),
+            ExpandTables = MergeTracked(ExpandTables, overrideConfig.ExpandTables),
+            ShowMemberTypes = MergeTracked(ShowMemberTypes, overrideConfig.ShowMemberTypes),
+            ShowRowSeparators = MergeTracked(ShowRowSeparators, overrideConfig.ShowRowSeparators),
+            BorderStyle = MergeTracked(BorderStyle, overrideConfig.BorderStyle),
+            TableLayout = MergeTracked(TableLayout, overrideConfig.TableLayout),
+            IgnoreInheritedLayoutRules = overrideConfig.IgnoreInheritedLayoutRules,
+
+            // Only values set on this call can outrank an inherited rule at the root.
+            RootOverrides = new TableLayoutOverrides(
+                Explicit(overrideConfig.TableLayout),
+                Explicit(overrideConfig.ShowRowIndices),
+                Explicit(overrideConfig.ShowMemberTypes),
+                Explicit(overrideConfig.ShowRowSeparators),
+                Explicit(overrideConfig.ShowTableHeaders)),
         };
 
-        // Merge layout rules: override rules take precedence (added first)
-        foreach (var rule in overrideConfig.LayoutRules)
+        foreach (var rule in overrideConfig.LocalLayoutRules)
         {
             merged.AddLayoutRule(rule);
         }
-        foreach (var rule in LayoutRules)
+
+        if (!overrideConfig.IgnoreInheritedLayoutRules)
         {
-            merged.AddLayoutRule(rule);
+            merged._inheritedRules = overrideConfig.InheritedLayoutRules.Concat(LayoutRules).ToArray();
         }
 
         return merged;
     }
+
+    private static T? Explicit<T>(TrackableProperty<T> property) where T : struct
+        => property.IsSet ? property.Value : null;
 }
+
+internal readonly record struct TableLayoutOverrides(
+    TableLayout? Layout,
+    bool? ShowRowIndices,
+    bool? ShowMemberTypes,
+    bool? ShowRowSeparators,
+    bool? ShowTableHeaders);

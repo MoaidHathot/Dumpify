@@ -32,23 +32,8 @@ internal class SpectreConsoleTableRenderer : SpectreConsoleRendererBase
 
     private IRenderable RenderIEnumerable(IEnumerable obj, MultiValueDescriptor descriptor, RenderContext<SpectreRendererState> context)
     {
-        // Resolve the layout strategy for the element type
-        // Pass isCollectionElement=true and the container type so rules can check if rendering inside a collection
-        var (strategy, layoutResult) = TableLayoutResolver.Resolve(
-            descriptor.ElementsType,
-            context,
-            isCollectionElement: true,
-            containerType: descriptor.Type);
-
-        var builder = new ObjectTableBuilder(context, descriptor, obj);
-
-        // Add row indices behavior if needed
-        // Horizontal layout shows row indices by default, vertical does not
-        // But explicit ShowRowIndices setting overrides the default
-        if (TableLayoutResolver.ShouldShowRowIndices(context, strategy, layoutResult))
-        {
-            builder.AddBehavior(new RowIndicesTableBuilderBehavior());
-        }
+        var layout = TableLayoutResolver.Resolve(obj, descriptor, context);
+        var builder = new ObjectTableBuilder(context, descriptor, obj, layout);
 
         // Use the centralized truncation utility
         var truncated = CollectionTruncator.Truncate(
@@ -56,12 +41,12 @@ internal class SpectreConsoleTableRenderer : SpectreConsoleRendererBase
             context.Config.TruncationConfig);
 
         // Delegate to the strategy
-        strategy.ConfigureCollectionTable(
+        layout.Strategy.ConfigureCollectionTable(
             builder,
             truncated,
             descriptor,
             context,
-            (item, itemDescriptor, ctx) => RenderDescriptor(item, itemDescriptor, ctx),
+            (item, itemDescriptor, ctx) => RenderDescriptor(item, itemDescriptor, ctx.ForCollectionItem(obj, item)),
             marker => RenderTruncationMarker(marker, context));
 
         return builder.Build();
@@ -79,19 +64,11 @@ internal class SpectreConsoleTableRenderer : SpectreConsoleRendererBase
             return emptyBuilder.Build();
         }
 
-        // Resolve the layout strategy for the object type
-        var (strategy, layoutResult) = TableLayoutResolver.Resolve(descriptor.Type, context);
-
-        var builder = new ObjectTableBuilder(context, descriptor, obj);
-
-        // Add member types behavior if needed
-        if (TableLayoutResolver.ShouldShowMemberTypes(context, layoutResult))
-        {
-            builder.AddBehavior(new RowTypeTableBuilderBehavior());
-        }
+        var layout = TableLayoutResolver.Resolve(obj, descriptor, context);
+        var builder = new ObjectTableBuilder(context, descriptor, obj, layout);
 
         // Delegate to the strategy
-        strategy.ConfigureObjectTable(
+        layout.Strategy.ConfigureObjectTable(
             builder,
             obj,
             descriptor,

@@ -28,9 +28,9 @@ public class TruncationConfig : ConfigBase<TruncationConfig>
     {
         return new TruncationConfig
         {
-            MaxCollectionCount = Merge(MaxCollectionCount, overrideConfig.MaxCollectionCount),
-            Mode = Merge(Mode, overrideConfig.Mode),
-            PerDimension = Merge(PerDimension, overrideConfig.PerDimension),
+            MaxCollectionCount = MergeTracked(MaxCollectionCount, overrideConfig.MaxCollectionCount),
+            Mode = MergeTracked(Mode, overrideConfig.Mode),
+            PerDimension = MergeTracked(PerDimension, overrideConfig.PerDimension),
         };
     }
 }

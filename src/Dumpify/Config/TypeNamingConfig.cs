@@ -13,11 +13,11 @@ public class TypeNamingConfig : ConfigBase<TypeNamingConfig>
     {
         return new TypeNamingConfig
         {
-            UseAliases = Merge(UseAliases, overrideConfig.UseAliases),
-            UseFullName = Merge(UseFullName, overrideConfig.UseFullName),
-            ShowTypeNames = Merge(ShowTypeNames, overrideConfig.ShowTypeNames),
-            SimplifyAnonymousObjectNames = Merge(SimplifyAnonymousObjectNames, overrideConfig.SimplifyAnonymousObjectNames),
-            SeparateTypesWithSpace = Merge(SeparateTypesWithSpace, overrideConfig.SeparateTypesWithSpace),
+            UseAliases = MergeTracked(UseAliases, overrideConfig.UseAliases),
+            UseFullName = MergeTracked(UseFullName, overrideConfig.UseFullName),
+            ShowTypeNames = MergeTracked(ShowTypeNames, overrideConfig.ShowTypeNames),
+            SimplifyAnonymousObjectNames = MergeTracked(SimplifyAnonymousObjectNames, overrideConfig.SimplifyAnonymousObjectNames),
+            SeparateTypesWithSpace = MergeTracked(SeparateTypesWithSpace, overrideConfig.SeparateTypesWithSpace),
         };
     }
 }
