@@ -13,6 +13,8 @@ internal class SpectreConsoleRenderedObject(IRenderable renderable, bool useColo
             // User-supplied renderables can carry their own styles even when Dumpify's colors are off.
             Ansi = useColors ? AnsiSupport.Detect : AnsiSupport.No,
             ColorSystem = useColors ? ColorSystemSupport.Detect : ColorSystemSupport.NoColors,
+            // Spectre's CI enrichers can turn ANSI back on after the settings above are applied.
+            Enrichment = { UseDefaultEnrichers = useColors },
             Out = CreateOutput(output, outputConfig),
         });
 
