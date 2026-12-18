@@ -231,7 +231,7 @@ All extension methods share these parameters:
 |-----------|------|---------|-------------|
 | `label` | `string?` | `null` | Explicit label for the entire dump |
 | `autoLabel` | `string?` | Calling expression | Used when automatic labels are enabled and no explicit label is supplied |
-| `labelConfig` | `LabelConfig?` | Bottom, center | Position and alignment of explicit and automatic labels |
+| `labelConfig` | `LabelConfig?` | Bottom, center, auto style, output width | Position, alignment, heading rule and width of explicit and automatic labels |
 | `maxDepth` | `int?` | `7` | Maximum nesting depth to render |
 | `renderer` | `IRenderer?` | Table renderer | Rendering engine to use |
 | `useDescriptors` | `bool?` | `true` | Whether to use reflection descriptors |
@@ -260,7 +260,7 @@ myObject.Dump("Customer Data", labelConfig: new LabelConfig
 });
 ```
 
-See [Labels](../features/labels.md#position-and-alignment) for examples and wrapping behavior.
+Top labels use a heading rule by default. Set `Style = LabelStyle.Plain` to disable it, or `RuleCharacter = '='` to customize it. Set `Width = LabelWidth.Table` for the 0.8.0 wrapping and ellipsis behavior. See [Labels](../features/labels.md#position-and-alignment) for examples.
 
 ### maxDepth
 

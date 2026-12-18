@@ -28,14 +28,17 @@ Add a label by passing a string as the first parameter:
 
 ## Position and alignment
 
-Use `LabelConfig` to position explicit and automatic labels. The same options work on all five dump methods.
+Use `LabelConfig` to position and style explicit and automatic labels. The same options work on all five dump methods.
 
 | Property | Values | Default |
 |---|---|---|
 | `Position` | `LabelPosition.Bottom`, `LabelPosition.Top` | `Bottom` |
 | `Alignment` | `LabelAlignment.Left`, `LabelAlignment.Center`, `LabelAlignment.Right` | `Center` |
+| `Style` | `LabelStyle.Auto`, `LabelStyle.Plain`, `LabelStyle.Rule` | `Auto` |
+| `RuleCharacter` | A single display-cell character, or `null` to follow the table border | `null` |
+| `Width` | `LabelWidth.Output`, `LabelWidth.Table` | `Output` |
 
-`Top` places the label above the entire dump, including the type name. Changing the position alone keeps the label centered:
+`Top` places the label above the entire dump. By default it stays centered and uses a horizontal rule to distinguish it from the type name, even without colors:
 
 ```csharp
 var frodo = new Person("Frodo", 50);
@@ -45,7 +48,7 @@ public record Person(string Name, int Age);
 ```
 
 ```text
-      Hobbit
+───── Hobbit ─────
       Person
 ╭──────┬─────────╮
 │ Name │ Value   │
@@ -55,17 +58,44 @@ public record Person(string Name, int Age);
 ╰──────┴─────────╯
 ```
 
-Set defaults at startup and override either property for a single dump:
+Set defaults at startup and override just the properties you need for a single dump:
 
 ```csharp
 DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
 DumpConfig.Default.LabelConfig.Alignment = LabelAlignment.Left;
+DumpConfig.Default.LabelConfig.Style = LabelStyle.Plain;
 
 42.Dump("Tag"); // Top left
 42.Dump("Tag", labelConfig: new LabelConfig { Alignment = LabelAlignment.Right }); // Top right
 ```
 
-Alignment is relative to the rendered table. A label wider than the table starts at the left edge and can use the full output width. It wraps at the output width without widening the table or adding an ellipsis. For example, `42.Dump("The Answer")` with the default settings prints:
+## Heading rules
+
+- `Auto` uses a rule above the dump and plain text below it.
+- `Plain` shows the text alone at either position.
+- `Rule` requests a rule at either position. Left and right headings are inset by two strokes. The rule follows the border style (`─`, `━`, `═`, or `-`) unless you set `RuleCharacter`. A control, whitespace or double-width character falls back to the border.
+
+```csharp
+42.Dump("Tag", labelConfig: new LabelConfig
+{
+    Position = LabelPosition.Bottom,
+    Style = LabelStyle.Rule,
+    RuleCharacter = '=',
+});
+```
+
+```text
+╭───────╮
+│ 42    │
+╰───────╯
+== Tag ==
+```
+
+The rule can extend past the table if the label and its decorations fit the output. If the label spans multiple lines or there isn't room for a rule, Dumpify shows the label as plain text. A rule never forces the text to wrap or lose characters.
+
+## Label width
+
+Alignment is relative to the rendered table. With `LabelWidth.Output`, a plain label wider than the table starts at its left edge and can use the full output width. It wraps without widening the table or adding an ellipsis. For example, `42.Dump("The Answer")` with the default settings prints:
 
 ```text
 ╭───────╮
@@ -74,7 +104,25 @@ Alignment is relative to the rendered table. A label wider than the table starts
 The Answer
 ```
 
-Label text is literal, so square brackets in expressions are safe. Use [`ColorConfig.LabelValueColor`](../configuration/color-config.md) to change its color. `LabelConfig` only controls placement; it does not enable automatic labels.
+For the **0.8.0 caption behavior**, use `LabelWidth.Table`. Labels wrap within the table and words wider than the table end with `…`. Rules stay within the table too.
+
+```csharp
+// For one dump
+42.Dump("The Answer", labelConfig: new LabelConfig { Width = LabelWidth.Table });
+
+// Or for all dumps, including automatic labels
+DumpConfig.Default.LabelConfig.Width = LabelWidth.Table;
+```
+
+```text
+╭───────╮
+│ 42    │
+╰───────╯
+  The
+ Answer
+```
+
+Label text is literal, so square brackets in expressions are safe. Use [`ColorConfig.LabelValueColor`](../configuration/color-config.md) to change its color. `LabelConfig` does not enable automatic labels.
 
 ---
 

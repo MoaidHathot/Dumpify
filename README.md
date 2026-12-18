@@ -189,11 +189,13 @@ new { Description = "Or set labels automatically with auto-labels" }.Dump();
 ```
 ![image](https://raw.githubusercontent.com/MoaidHathot/Dumpify/main/assets/screenshots/custom-label-and-auto-labels.png)
 
-Labels default to bottom center. Set the position globally or override either option for one dump:
+Labels default to bottom center. Top labels use a heading rule so they're easy to distinguish from the type name, even in plain text. Long labels wrap at the output width. Customize [labels](docs/features/labels.md) globally or per dump:
 
 ```csharp
 DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
-42.Dump("The Answer", labelConfig: new LabelConfig { Alignment = LabelAlignment.Left });
+42.Dump("Tag", labelConfig: new LabelConfig { RuleCharacter = '=' });
+42.Dump("The Answer", labelConfig: new LabelConfig { Style = LabelStyle.Plain });
+42.Dump("The Answer", labelConfig: new LabelConfig { Width = LabelWidth.Table }); // 0.8.0 wrapping
 ```
 
 ### You can customize colors
