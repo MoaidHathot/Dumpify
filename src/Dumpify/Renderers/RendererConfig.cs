@@ -5,6 +5,7 @@ namespace Dumpify;
 public record RendererConfig
 {
     public string? Label { get; init; } = null;
+    public LabelConfig LabelConfig { get; init; } = new();
     public int? MaxDepth { get; init; } = null;
 
     public ColorConfig ColorConfig { get; init; } = ColorConfig.DefaultColors;

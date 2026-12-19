@@ -23,22 +23,7 @@ internal class EnumTypeRenderer : ICustomTypeRenderer<IRenderable>
 
         var name = context.Config.TypeNameProvider.GetTypeName(descriptor.Type);
 
-        var markup = new Markup($"[{typeColor}]{name}[/].[{propertyValueColor}]{obj}[/]");
-
-
-        if (context.Config.Label is { } label && context.CurrentDepth == 0 && object.ReferenceEquals(context.RootObject, obj))
-        {
-            var table = new ObjectTableBuilder(context, descriptor, obj)
-                .AddColumnName("Values")
-                .AddRow(descriptor, obj, markup)
-                .HideTitle()
-                .HideHeaders()
-                .Build();
-
-            return table;
-        }
-
-        return markup;
+        return new Markup($"[{typeColor}]{name}[/].[{propertyValueColor}]{obj}[/]");
     }
 
     public (bool, object?) ShouldHandle(IDescriptor descriptor, object obj)

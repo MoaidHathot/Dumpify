@@ -173,9 +173,24 @@ internal class ObjectTableBuilder
         return _behaviors.SelectMany(b => b.GetAdditionalRowElements(behaviorContext, _context));
     }
 
-    private Table CreateTable()
+    private static Table CreateTable(TableConfig config) => new()
     {
-        var table = new Table();
+        Border = config.BorderStyle.Value.ToSpectreBorder(),
+        Expand = config.ExpandTables,
+    };
+
+    private static TableColumn CreateColumn(IRenderable header, TableConfig config)
+        => new(header) { NoWrap = config.NoColumnWrapping };
+
+    public static Table BuildValueTable(IRenderable value, TableConfig config)
+        => CreateTable(config)
+            .HideHeaders()
+            .AddColumn(CreateColumn(new Text("Value"), config))
+            .AddRow(value);
+
+    public Table Build()
+    {
+        var table = CreateTable(_context.Config.TableConfig);
 
         if (_context.Config.TypeNamingConfig.ShowTypeNames)
         {
@@ -207,23 +222,11 @@ internal class ObjectTableBuilder
             table.HideHeaders();
         }
 
-        if (_context.Config.Label is { } label && _context.IsRoot(_sourceObject))
-        {
-            table.Caption = new TableTitle(Markup.Escape(label), new Style(foreground: _context.State.Colors.LabelValueColor));
-        }
-
         var columns = GetBehaviorColumns().Concat(_columnNames);
 
         foreach (var column in columns)
         {
-            var tableColumn = new TableColumn(column);
-
-            if (_context.Config.TableConfig.NoColumnWrapping)
-            {
-                tableColumn.NoWrap();
-            }
-
-            table.AddColumn(tableColumn);
+            table.AddColumn(CreateColumn(column, _context.Config.TableConfig));
         }
 
         for (var i = 0; i < _rows.Count; i++)
@@ -235,16 +238,11 @@ internal class ObjectTableBuilder
             table.AddRow(fullRow);
         }
 
-        table.Border(_context.Config.TableConfig.BorderStyle.Value.ToSpectreBorder());
-
         if (_showRowSeparators)
         {
             table.ShowRowSeparators();
         }
 
-        return _context.Config.TableConfig.ExpandTables ? table.Expand() : table.Collapse();
+        return table;
     }
-
-    public Table Build()
-        => CreateTable();
 }

@@ -4,6 +4,37 @@ namespace Dumpify.Tests.Config;
 
 public class ConfigMergeTests
 {
+    [Fact]
+    public void LabelConfig_InheritsUnspecifiedSettingsAndAllowsExplicitResets()
+    {
+        var defaults = new LabelConfig
+        {
+            Position = LabelPosition.Top,
+            Style = LabelStyle.Plain,
+            Width = LabelWidth.Table,
+            RuleCharacter = '=',
+        };
+
+        var inherited = defaults.MergeWith(new LabelConfig { Alignment = LabelAlignment.Left });
+        Assert.Equal(LabelStyle.Plain, inherited.Style.Value);
+        Assert.Equal(LabelWidth.Table, inherited.Width.Value);
+        Assert.Equal('=', inherited.RuleCharacter.Value);
+
+        var reset = inherited.MergeWith(new LabelConfig
+        {
+            Style = LabelStyle.Auto,
+            Width = LabelWidth.Output,
+            RuleCharacter = null,
+        });
+
+        Assert.Equal(LabelPosition.Top, reset.Position.Value);
+        Assert.Equal(LabelAlignment.Left, reset.Alignment.Value);
+        Assert.Equal(LabelStyle.Auto, reset.Style.Value);
+        Assert.Equal(LabelWidth.Output, reset.Width.Value);
+        Assert.Null(reset.RuleCharacter.Value);
+        Assert.Equal('=', defaults.RuleCharacter.Value);
+    }
+
     #region TableConfig Tests
 
     [Fact]

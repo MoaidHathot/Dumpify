@@ -23,21 +23,7 @@ internal class GuidTypeRenderer : ICustomTypeRenderer<IRenderable>
 
         var markupValue = $"[[[{valueColor}]{((Guid)obj).ToString().EscapeMarkup()}[/]]]";
 
-        var markup = new Markup(markupValue);
-
-        if (context.Config.Label is { } label && context.CurrentDepth == 0 && object.ReferenceEquals(context.RootObject, obj))
-        {
-            var table = new ObjectTableBuilder(context, descriptor, obj)
-                .AddColumnName("Values")
-                .AddRow(descriptor, obj, markup)
-                .HideTitle()
-                .HideHeaders()
-                .Build();
-
-            return table;
-        }
-
-        return markup;
+        return new Markup(markupValue);
     }
 
     public (bool shouldHandle, object? handleContext) ShouldHandle(IDescriptor descriptor, object obj)

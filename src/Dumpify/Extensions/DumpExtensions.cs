@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 
 namespace Dumpify;
 
-public static class DumpExtensions
+public static partial class DumpExtensions
 {
     [return: NotNullIfNotNull(nameof(obj))]
     public static T? DumpDebug<T>(
@@ -22,7 +22,8 @@ public static class DumpExtensions
         OutputConfig? outputConfig = null,
         TypeRenderingConfig? typeRenderingConfig = null,
         TruncationConfig? truncationConfig = null,
-        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null
+        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+        LabelConfig? labelConfig = null
     )
     {
         outputConfig ??= new OutputConfig { WidthOverride = 250 };
@@ -39,7 +40,8 @@ public static class DumpExtensions
             outputConfig: outputConfig,
             typeRenderingConfig: typeRenderingConfig,
             truncationConfig: truncationConfig,
-            autoLabel: autoLabel
+            autoLabel: autoLabel,
+            labelConfig: labelConfig
         );
     }
 
@@ -57,7 +59,8 @@ public static class DumpExtensions
         OutputConfig? outputConfig = null,
         TypeRenderingConfig? typeRenderingConfig = null,
         TruncationConfig? truncationConfig = null,
-        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null
+        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+        LabelConfig? labelConfig = null
     )
     {
         outputConfig ??= new OutputConfig { WidthOverride = 250 };
@@ -74,7 +77,8 @@ public static class DumpExtensions
             outputConfig: outputConfig,
             typeRenderingConfig: typeRenderingConfig,
             truncationConfig: truncationConfig,
-            autoLabel: autoLabel
+            autoLabel: autoLabel,
+            labelConfig: labelConfig
         );
     }
 
@@ -92,7 +96,8 @@ public static class DumpExtensions
         OutputConfig? outputConfig = null,
         TypeRenderingConfig? typeRenderingConfig = null,
         TruncationConfig? truncationConfig = null,
-        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null
+        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+        LabelConfig? labelConfig = null
     ) =>
         obj.Dump(
             label: label,
@@ -107,7 +112,8 @@ public static class DumpExtensions
             outputConfig: outputConfig,
             typeRenderingConfig: typeRenderingConfig,
             truncationConfig: truncationConfig,
-            autoLabel: autoLabel
+            autoLabel: autoLabel,
+            labelConfig: labelConfig
         );
 
     public static string DumpText<T>(
@@ -123,10 +129,12 @@ public static class DumpExtensions
         OutputConfig? outputConfig = null,
         TypeRenderingConfig? typeRenderingConfig = null,
         TruncationConfig? truncationConfig = null,
-        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null
+        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+        LabelConfig? labelConfig = null
     )
     {
         using var writer = new StringWriter();
+        var preserveLabelIndent = false;
 
         colors ??= ColorConfig.NoColors;
         outputConfig ??= new OutputConfig { WidthOverride = 1000, HeightOverride = 1000 };
@@ -138,16 +146,22 @@ public static class DumpExtensions
             useDescriptors: useDescriptors,
             typeNames: typeNames,
             colors: colors,
-            output: new DumpOutput(writer),
+            output: new DumpOutput(writer, config =>
+            {
+                preserveLabelIndent = config.Label is not null && config.LabelConfig.Position.Value == LabelPosition.Top;
+                return config;
+            }),
             members: members,
             tableConfig: tableConfig,
             outputConfig: outputConfig,
             typeRenderingConfig: typeRenderingConfig,
             truncationConfig: truncationConfig,
-            autoLabel: autoLabel
+            autoLabel: autoLabel,
+            labelConfig: labelConfig
         );
 
-        return writer.ToString().Trim();
+        var text = writer.ToString();
+        return preserveLabelIndent ? text.TrimEnd() : text.Trim();
     }
 
     [return: NotNullIfNotNull(nameof(obj))]
@@ -165,7 +179,8 @@ public static class DumpExtensions
         OutputConfig? outputConfig = null,
         TypeRenderingConfig? typeRenderingConfig = null,
         TruncationConfig? truncationConfig = null,
-        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null
+        [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+        LabelConfig? labelConfig = null
     )
     {
         var defaultConfig = DumpConfig.Default;
@@ -183,6 +198,7 @@ public static class DumpExtensions
         var rendererConfig = new RendererConfig
         {
             Label = label ?? (defaultConfig.UseAutoLabels ? autoLabel : null),
+            LabelConfig = defaultConfig.LabelConfig.MergeWith(labelConfig),
             MaxDepth = maxDepth.MustBeGreaterThan(0) ?? defaultConfig.MaxDepth,
             ColorConfig = colorConfig,
             TableConfig = mergedTableConfig,

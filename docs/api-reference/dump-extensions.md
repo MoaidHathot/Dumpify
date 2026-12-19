@@ -40,7 +40,9 @@ public static T? Dump<T>(
     TableConfig? tableConfig = null,
     OutputConfig? outputConfig = null,
     TypeRenderingConfig? typeRenderingConfig = null,
-    TruncationConfig? truncationConfig = null
+    TruncationConfig? truncationConfig = null,
+    [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+    LabelConfig? labelConfig = null
 )
 ```
 
@@ -82,7 +84,9 @@ public static T? DumpConsole<T>(
     TableConfig? tableConfig = null,
     OutputConfig? outputConfig = null,
     TypeRenderingConfig? typeRenderingConfig = null,
-    TruncationConfig? truncationConfig = null
+    TruncationConfig? truncationConfig = null,
+    [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+    LabelConfig? labelConfig = null
 )
 ```
 
@@ -116,7 +120,9 @@ public static T? DumpDebug<T>(
     TableConfig? tableConfig = null,
     OutputConfig? outputConfig = null,
     TypeRenderingConfig? typeRenderingConfig = null,
-    TruncationConfig? truncationConfig = null
+    TruncationConfig? truncationConfig = null,
+    [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+    LabelConfig? labelConfig = null
 )
 ```
 
@@ -150,7 +156,9 @@ public static T? DumpTrace<T>(
     TableConfig? tableConfig = null,
     OutputConfig? outputConfig = null,
     TypeRenderingConfig? typeRenderingConfig = null,
-    TruncationConfig? truncationConfig = null
+    TruncationConfig? truncationConfig = null,
+    [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+    LabelConfig? labelConfig = null
 )
 ```
 
@@ -184,7 +192,9 @@ public static string DumpText<T>(
     TableConfig? tableConfig = null,
     OutputConfig? outputConfig = null,
     TypeRenderingConfig? typeRenderingConfig = null,
-    TruncationConfig? truncationConfig = null
+    TruncationConfig? truncationConfig = null,
+    [CallerArgumentExpression(nameof(obj))] string? autoLabel = null,
+    LabelConfig? labelConfig = null
 )
 ```
 
@@ -219,7 +229,9 @@ All extension methods share these parameters:
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `label` | `string?` | `null` | Display label above the output |
+| `label` | `string?` | `null` | Explicit label for the entire dump |
+| `autoLabel` | `string?` | Calling expression | Used when automatic labels are enabled and no explicit label is supplied |
+| `labelConfig` | `LabelConfig?` | Bottom, center, auto style, output width | Position, alignment, heading rule and width of explicit and automatic labels |
 | `maxDepth` | `int?` | `7` | Maximum nesting depth to render |
 | `renderer` | `IRenderer?` | Table renderer | Rendering engine to use |
 | `useDescriptors` | `bool?` | `true` | Whether to use reflection descriptors |
@@ -235,23 +247,20 @@ All extension methods share these parameters:
 
 ## Parameter Details
 
-### label
+### label and labelConfig
 
-Displays a header label above the output.
+The default table renderer centers the label below the dump. To move it above the type name or change its alignment, pass `labelConfig:`. Omitted settings come from `DumpConfig.Default.LabelConfig`.
 
 ```csharp
 myObject.Dump("Customer Data");
+myObject.Dump("Customer Data", labelConfig: new LabelConfig
+{
+    Position = LabelPosition.Top,
+    Alignment = LabelAlignment.Left
+});
 ```
 
-Output:
-```
-┌───────────────┐
-│ Customer Data │
-├───────┬───────┤
-│ Name  │ John  │
-│ Age   │ 30    │
-└───────┴───────┘
-```
+Top labels use a heading rule by default. Set `Style = LabelStyle.Plain` to disable it, or `RuleCharacter = '='` to customize it. Set `Width = LabelWidth.Table` for the 0.8.0 wrapping and ellipsis behavior. See [Labels](../features/labels.md#position-and-alignment) for examples.
 
 ### maxDepth
 

@@ -16,13 +16,15 @@ on:
 jobs:
   publish-prerelease:
     runs-on: ubuntu-latest
+    env:
+      PRERELEASE_VERSION: ${{ inputs.version }}
 
     steps:
     - uses: actions/checkout@v4
 
     - name: Validate pre-release version
       run: |
-        if [[ ! "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-zA-Z]+(\.[0-9]+)?$ ]]; then
+        if [[ ! "$PRERELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-zA-Z]+(\.[0-9]+)?$ ]]; then
           echo "Error: Version must be a valid pre-release format (e.g., 0.8.0-beta.1, 0.8.0-rc.1)"
           echo "Stable versions should use the regular publish workflow via GitHub releases."
           exit 1
@@ -37,13 +39,16 @@ jobs:
       run: dotnet restore ./src
 
     - name: Build
-      run: dotnet build ./src -c Release --no-restore
+      run: dotnet build ./src -c Release --no-restore -p:Version="$PRERELEASE_VERSION"
 
     - name: Run tests
       run: dotnet test ./src -c Release --no-build --verbosity normal
 
     - name: Create NuGet Package
-      run: dotnet pack -c Release --no-build /p:Version=${{ inputs.version }} /p:PackageReleaseNotes="Pre-release version ${{ inputs.version }}" ./src/Dumpify
+      run: >-
+        dotnet pack ./src/Dumpify -c Release --no-build
+        -p:Version="$PRERELEASE_VERSION" -p:RepositoryBranch="$GITHUB_REF_NAME"
+        -p:PackageReleaseNotes="Pre-release version $PRERELEASE_VERSION"
 
     - name: Archive NuGet Package
       uses: actions/upload-artifact@v4
@@ -53,11 +58,11 @@ jobs:
 
     - name: Publish NuGet Package
       if: ${{ inputs.dry_run == false }}
-      run: dotnet nuget push ./src/Dumpify/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
+      run: dotnet nuget push "./src/Dumpify/bin/Release/Dumpify.$PRERELEASE_VERSION.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
 
     - name: Dry run summary
       if: ${{ inputs.dry_run == true }}
       run: |
         echo "Dry run completed successfully!"
-        echo "Package created: Dumpify.${{ inputs.version }}.nupkg"
+        echo "Package created: Dumpify.$PRERELEASE_VERSION.nupkg"
         echo "Package was NOT published to NuGet.org"

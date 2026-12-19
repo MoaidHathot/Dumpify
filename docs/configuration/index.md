@@ -82,6 +82,7 @@ Dumpify provides several configuration classes, each controlling different aspec
 |-------|---------|---------------|
 | [DumpConfig](global-configuration.md) | Main configuration container | [Global Configuration](global-configuration.md) |
 | [ColorConfig](color-config.md) | Color customization | [ColorConfig](color-config.md) |
+| [LabelConfig](../features/labels.md#position-and-alignment) | Label position, alignment, style and width | [Labels](../features/labels.md) |
 | [TableConfig](table-config.md) | Table display options | [TableConfig](table-config.md) |
 | [MembersConfig](members-config.md) | Member filtering | [MembersConfig](members-config.md) |
 | [TypeNamingConfig](type-naming-config.md) | Type name display | [TypeNamingConfig](type-naming-config.md) |

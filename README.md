@@ -183,11 +183,20 @@ DumpConfig.Default.TableConfig.BorderStyle = TableBorderStyle.Square;
 ```csharp
 new { Description = "You can manually specify labels to objects" }.Dump("Manual label");
 
-//Set auto-label globally for all dumps if a custom label wasn't provider
+// Use the calling expression when no explicit label is provided.
 DumpConfig.Default.UseAutoLabels = true;
 new { Description = "Or set labels automatically with auto-labels" }.Dump();
 ```
 ![image](https://raw.githubusercontent.com/MoaidHathot/Dumpify/main/assets/screenshots/custom-label-and-auto-labels.png)
+
+Labels default to bottom center. Top labels use a heading rule so they're easy to distinguish from the type name, even in plain text. Long labels wrap at the output width. Customize [labels](docs/features/labels.md) globally or per dump:
+
+```csharp
+DumpConfig.Default.LabelConfig.Position = LabelPosition.Top;
+42.Dump("Tag", labelConfig: new LabelConfig { RuleCharacter = '=' });
+42.Dump("The Answer", labelConfig: new LabelConfig { Style = LabelStyle.Plain });
+42.Dump("The Answer", labelConfig: new LabelConfig { Width = LabelWidth.Table }); // 0.8.0 wrapping
+```
 
 ### You can customize colors
 ```csharp

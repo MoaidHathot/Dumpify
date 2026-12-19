@@ -85,6 +85,7 @@ myPerson.Dump(); // Label will be "myPerson"
 | Property | Type | Description |
 |----------|------|-------------|
 | `ColorConfig` | [ColorConfig](color-config.md) | Color settings |
+| `LabelConfig` | [LabelConfig](../features/labels.md#position-and-alignment) | Label position, alignment, style and width |
 | `TableConfig` | [TableConfig](table-config.md) | Table display settings |
 | `MembersConfig` | [MembersConfig](members-config.md) | Member filtering settings |
 | `TypeNamingConfig` | [TypeNamingConfig](type-naming-config.md) | Type name settings |

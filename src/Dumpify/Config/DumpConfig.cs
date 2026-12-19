@@ -20,6 +20,7 @@ public class DumpConfig
         Renderer = Dumpify.Renderers.Table;
         Output = Dumpify.Outputs.Console;
         ColorConfig = new ColorConfig();
+        LabelConfig = new LabelConfig();
         TableConfig = new TableConfig();
         MembersConfig = new MembersConfig();
         TypeNamingConfig = new TypeNamingConfig();
@@ -45,6 +46,7 @@ public class DumpConfig
     public bool UseAutoLabels { get; set; } = false;
 
     public ColorConfig ColorConfig { get; }
+    public LabelConfig LabelConfig { get; }
     public TableConfig TableConfig { get; }
     public MembersConfig MembersConfig { get; }
     public TypeNamingConfig TypeNamingConfig { get; }
